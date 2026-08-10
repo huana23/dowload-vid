@@ -1,47 +1,64 @@
+"use strict";
+
 const express = require("express");
-
-const {
-    spawn,
-    execFile,
-} = require("child_process");
-
-const {
-    promisify,
-} = require("util");
-
 const path = require("path");
 const fs = require("fs");
+const { spawn } = require("child_process");
+const { execFile } = require("child_process");
+const { promisify } = require("util");
 
 const app = express();
 
-const PORT = 3000;
 
-const execFileAsync =
-    promisify(execFile);
+// ============================================================
+// CẤU HÌNH
+// ============================================================
 
-/*
-THƯ MỤC
---------------------------------------------------------------------------
-*/
+const PORT = process.env.PORT || 3000;
 
-const DOWNLOAD_DIR =
-    path.join(
-        __dirname,
-        "downloads"
-    );
+const ROOT_DIR = __dirname;
 
-const MUSIC_DIR =
-    path.join(
-        __dirname,
-        "music"
-    );
+const PUBLIC_DIR = path.join(
+    ROOT_DIR,
+    "public"
+);
 
-/*
-DANH SÁCH CHỦ ĐỀ
---------------------------------------------------------------------------
-*/
+const DOWNLOAD_DIR = path.join(
+    ROOT_DIR,
+    "downloads"
+);
 
-const ALLOWED_CATEGORIES = [
+const MUSIC_DIR = path.join(
+    ROOT_DIR,
+    "music"
+);
+
+const execFileAsync = promisify(execFile);
+
+
+// ============================================================
+// CẤU HÌNH FILE NHẠC
+// ============================================================
+
+const MUSIC_EXTENSIONS = [
+    ".mp3",
+    ".wav",
+    ".m4a",
+    ".aac",
+    ".ogg",
+    ".flac"
+];
+
+
+// ============================================================
+// 10 FOLDER MẶC ĐỊNH
+//
+// Server sẽ tự tạo nếu chưa tồn tại.
+// Sau này bạn có thể thêm folder mới vào music/
+// mà không cần sửa server.js.
+// ============================================================
+
+const DEFAULT_CATEGORIES = [
     "am-thuc",
     "du-lich",
     "the-thao",
@@ -51,106 +68,298 @@ const ALLOWED_CATEGORIES = [
     "cafe",
     "phong-canh",
     "vlog",
-    "giai-tri",
+    "giai-tri"
 ];
 
-/*
-TẠO THƯ MỤC
---------------------------------------------------------------------------
-*/
 
-if (
-    !fs.existsSync(
-        DOWNLOAD_DIR
-    )
-) {
-    fs.mkdirSync(
-        DOWNLOAD_DIR,
-        {
-            recursive: true,
-        }
-    );
-}
+// ============================================================
+// TÊN HIỂN THỊ
+//
+// Nếu folder mới chưa có tên ở đây,
+// server vẫn sử dụng tên folder.
+// ============================================================
 
-if (
-    !fs.existsSync(
-        MUSIC_DIR
-    )
-) {
-    fs.mkdirSync(
-        MUSIC_DIR,
-        {
-            recursive: true,
-        }
-    );
-}
+const CATEGORY_NAMES = {
+    "am-thuc": "🍜 Ẩm thực",
+    "du-lich": "✈️ Du lịch",
+    "the-thao": "⚽ Thể thao",
+    "tinh-yeu": "❤️ Tình yêu",
+    "chill": "🌙 Chill",
+    "thien-nhien": "🌿 Thiên nhiên",
+    "cafe": "☕ Cafe",
+    "phong-canh": "🏞️ Phong cảnh",
+    "vlog": "📹 Vlog",
+    "giai-tri": "🎉 Giải trí"
+};
 
-/*
-TẠO THƯ MỤC NHẠC TỪNG CHỦ ĐỀ
---------------------------------------------------------------------------
-*/
 
-ALLOWED_CATEGORIES.forEach(
-    (category) => {
+// ============================================================
+// TẠO THƯ MỤC CƠ BẢN
+// ============================================================
 
-        const categoryMusicDir =
-            path.join(
-                MUSIC_DIR,
-                category
-            );
+function ensureDirectory(directory) {
 
-        if (
-            !fs.existsSync(
-                categoryMusicDir
-            )
-        ) {
-            fs.mkdirSync(
-                categoryMusicDir,
-                {
-                    recursive: true,
-                }
-            );
-        }
+    if (!fs.existsSync(directory)) {
+
+        fs.mkdirSync(
+            directory,
+            {
+                recursive: true
+            }
+        );
 
     }
-);
 
-/*
-LẤY THƯ MỤC NHẠC
---------------------------------------------------------------------------
-*/
+}
 
-function getCategoryMusicDir(
-    category
+
+// Tạo các thư mục chính
+
+ensureDirectory(PUBLIC_DIR);
+ensureDirectory(DOWNLOAD_DIR);
+ensureDirectory(MUSIC_DIR);
+
+
+// ============================================================
+// TẠO 10 FOLDER MẶC ĐỊNH
+// ============================================================
+
+for (
+    const category of DEFAULT_CATEGORIES
 ) {
 
-    return path.join(
-        MUSIC_DIR,
+    ensureDirectory(
+        path.join(
+            MUSIC_DIR,
+            category
+        )
+    );
+
+}
+
+
+// ============================================================
+// KIỂM TRA CATEGORY AN TOÀN
+// ============================================================
+//
+// Không cho phép:
+// ../
+// ..\
+// đường dẫn tuyệt đối
+// ký tự path nguy hiểm
+//
+// Ví dụ hợp lệ:
+// am-thuc
+// du-lich
+// my-music
+//
+// ============================================================
+
+function isValidCategoryName(category) {
+
+    if (
+        typeof category !== "string"
+    ) {
+
+        return false;
+
+    }
+
+
+    return /^[a-zA-Z0-9_-]+$/.test(
         category
     );
 
 }
 
-/*
-FILE LƯU THỨ TỰ NHẠC
---------------------------------------------------------------------------
-*/
+
+// ============================================================
+// LẤY TẤT CẢ CATEGORY TỪ FOLDER MUSIC
+// ============================================================
+//
+// Đây là phần quan trọng nhất.
+//
+// Không còn phụ thuộc vào ALLOWED_CATEGORIES.
+//
+// Bạn chỉ cần:
+//
+// music/
+// ├── am-thuc/
+// ├── du-lich/
+// └── chu-de-moi/
+//
+// Server tự nhận chu-de-moi.
+// ============================================================
+
+function getCategories() {
+
+    ensureDirectory(MUSIC_DIR);
+
+
+    const folders = fs
+        .readdirSync(
+            MUSIC_DIR,
+            {
+                withFileTypes: true
+            }
+        )
+        .filter(
+            (entry) => {
+
+                return (
+                    entry.isDirectory() &&
+                    isValidCategoryName(
+                        entry.name
+                    )
+                );
+
+            }
+        )
+        .map(
+            (entry) => entry.name
+        )
+        .sort(
+            (a, b) => {
+
+                return a.localeCompare(
+                    b,
+                    undefined,
+                    {
+                        numeric: true,
+                        sensitivity: "base"
+                    }
+                );
+
+            }
+        );
+
+
+    return folders;
+
+}
+
+
+// ============================================================
+// LẤY TÊN HIỂN THỊ CATEGORY
+// ============================================================
+
+function getCategoryDisplayName(
+    category
+) {
+
+    if (
+        CATEGORY_NAMES[category]
+    ) {
+
+        return CATEGORY_NAMES[
+            category
+        ];
+
+    }
+
+
+    // Folder mới chưa khai báo tên
+    // thì dùng chính tên folder.
+
+    return category;
+
+}
+
+
+// ============================================================
+// LẤY THƯ MỤC NHẠC CỦA CATEGORY
+// ============================================================
+
+function getCategoryMusicDir(
+    category
+) {
+
+    if (
+        !isValidCategoryName(
+            category
+        )
+    ) {
+
+        throw new Error(
+            "Tên chủ đề không hợp lệ"
+        );
+
+    }
+
+
+    const musicDir =
+        path.resolve(
+            MUSIC_DIR,
+            category
+        );
+
+
+    const musicRoot =
+        path.resolve(
+            MUSIC_DIR
+        );
+
+
+    // Đảm bảo category không thoát khỏi music/
+
+    if (
+        !musicDir.startsWith(
+            musicRoot + path.sep
+        )
+    ) {
+
+        throw new Error(
+            "Đường dẫn thư mục nhạc không hợp lệ"
+        );
+
+    }
+
+
+    return musicDir;
+
+}
+
+
+// ============================================================
+// FILE STATE
+// ============================================================
+//
+// Mỗi category có một state riêng:
+//
+// music-state-am-thuc.json
+// music-state-du-lich.json
+// ...
+//
+// ============================================================
 
 function getCategoryStateFile(
     category
-) {ƒ
+) {
+
+    if (
+        !isValidCategoryName(
+            category
+        )
+    ) {
+
+        throw new Error(
+            "Category không hợp lệ"
+        );
+
+    }
+
 
     return path.join(
-        __dirname,
+        ROOT_DIR,
         `music-state-${category}.json`
     );
 
 }
 
-/*
-LẤY DANH SÁCH NHẠC
---------------------------------------------------------------------------
-*/
+
+// ============================================================
+// LẤY FILE NHẠC
+// ============================================================
 
 function getMusicFiles(
     category
@@ -161,49 +370,70 @@ function getMusicFiles(
             category
         );
 
-    const files =
-        fs
-            .readdirSync(
-                categoryMusicDir
-            )
-            .filter(
-                (file) => {
 
-                    return /\.(mp3|wav|m4a|aac)$/i.test(
-                        file
-                    );
-
-                }
-            )
-            .sort(
-                (a, b) => {
-
-                    return a.localeCompare(
-                        b,
-                        undefined,
-                        {
-                            numeric: true,
-
-                            sensitivity:
-                                "base",
-                        }
-                    );
-
-                }
-            );
-
-    console.log(
-        `Danh sách nhạc ${category}:`,
-        files
+    ensureDirectory(
+        categoryMusicDir
     );
+
+
+    const files = fs
+        .readdirSync(
+            categoryMusicDir,
+            {
+                withFileTypes: true
+            }
+        )
+        .filter(
+            (entry) => {
+
+                if (
+                    !entry.isFile()
+                ) {
+
+                    return false;
+
+                }
+
+
+                const extension =
+                    path.extname(
+                        entry.name
+                    ).toLowerCase();
+
+
+                return MUSIC_EXTENSIONS.includes(
+                    extension
+                );
+
+            }
+        )
+        .map(
+            (entry) => entry.name
+        )
+        .sort(
+            (a, b) => {
+
+                return a.localeCompare(
+                    b,
+                    undefined,
+                    {
+                        numeric: true,
+                        sensitivity: "base"
+                    }
+                );
+
+            }
+        );
+
+
     return files;
 
 }
 
-/*
-LẤY BÀI NHẠC HIỆN TẠI
---------------------------------------------------------------------------
-*/
+
+// ============================================================
+// LẤY NHẠC HIỆN TẠI
+// ============================================================
 
 function getCurrentMusic(
     category
@@ -214,22 +444,30 @@ function getCurrentMusic(
             category
         );
 
+
     if (
         musicFiles.length === 0
     ) {
 
         throw new Error(
-            `Không tìm thấy nhạc trong thư mục music/${category}`
+            `Không có file nhạc trong music/${category}`
         );
 
     }
+
 
     const stateFile =
         getCategoryStateFile(
             category
         );
 
+
     let currentIndex = 0;
+
+
+    // --------------------------------------------------------
+    // ĐỌC STATE
+    // --------------------------------------------------------
 
     if (
         fs.existsSync(
@@ -247,24 +485,33 @@ function getCurrentMusic(
                     )
                 );
 
-            currentIndex =
+
+            const savedIndex =
                 Number(
                     state.currentIndex
                 );
 
+
             if (
-                Number.isNaN(
-                    currentIndex
-                )
+                Number.isInteger(
+                    savedIndex
+                ) &&
+                savedIndex >= 0 &&
+                savedIndex < musicFiles.length
             ) {
 
-                currentIndex = 0;
+                currentIndex =
+                    savedIndex;
 
             }
 
         } catch (
-        error
+            error
         ) {
+
+            console.log(
+                `Không đọc được state của ${category}. Reset về bài đầu.`
+            );
 
             currentIndex = 0;
 
@@ -272,20 +519,12 @@ function getCurrentMusic(
 
     }
 
-    if (
-        currentIndex < 0 ||
-        currentIndex >=
-        musicFiles.length
-    ) {
-
-        currentIndex = 0;
-
-    }
 
     const selectedFile =
         musicFiles[
-        currentIndex
+            currentIndex
         ];
+
 
     return {
 
@@ -310,16 +549,16 @@ function getCurrentMusic(
             musicFiles.length,
 
         category:
-            category,
+            category
 
     };
 
 }
 
-/*
-LƯU BÀI NHẠC TIẾP THEO
---------------------------------------------------------------------------
-*/
+
+// ============================================================
+// LƯU BÀI TIẾP THEO
+// ============================================================
 
 function saveNextMusic(
     category,
@@ -327,16 +566,26 @@ function saveNextMusic(
     totalMusic
 ) {
 
+    if (
+        totalMusic <= 0
+    ) {
+
+        return;
+
+    }
+
+
     const nextIndex =
         (
             currentIndex + 1
-        ) %
-        totalMusic;
+        ) % totalMusic;
+
 
     const stateFile =
         getCategoryStateFile(
             category
         );
+
 
     fs.writeFileSync(
 
@@ -345,54 +594,136 @@ function saveNextMusic(
         JSON.stringify(
             {
                 currentIndex:
-                    nextIndex,
+                    nextIndex
             },
             null,
             2
-        )
+        ),
+
+        "utf8"
 
     );
 
 }
 
-/*
-EXPRESS
---------------------------------------------------------------------------
-*/
+
+// ============================================================
+// XÓA FILE AN TOÀN
+// ============================================================
+
+function safeDeleteFile(
+    filePath
+) {
+
+    try {
+
+        if (
+            fs.existsSync(
+                filePath
+            )
+        ) {
+
+            fs.unlinkSync(
+                filePath
+            );
+
+        }
+
+    } catch (
+        error
+    ) {
+
+        console.error(
+            "Không thể xóa file:",
+            filePath,
+            error.message
+        );
+
+    }
+
+}
+
+
+// ============================================================
+// KIỂM TRA CATEGORY
+// ============================================================
+
+function categoryExists(
+    category
+) {
+
+    if (
+        !isValidCategoryName(
+            category
+        )
+    ) {
+
+        return false;
+
+    }
+
+
+    const categories =
+        getCategories();
+
+
+    return categories.includes(
+        category
+    );
+
+}
+
+
+// ============================================================
+// EXPRESS
+// ============================================================
 
 app.use(
-    express.json()
+    express.json(
+        {
+            limit: "1mb"
+        }
+    )
 );
+
+
+// ============================================================
+// PUBLIC
+// ============================================================
 
 app.use(
     express.static(
-        path.join(
-            __dirname,
-            "public"
-        )
+        PUBLIC_DIR
     )
 );
+
+
+// ============================================================
+// VIDEO OUTPUT
+// ============================================================
 
 app.use(
     "/videos",
-
     express.static(
-        DOWNLOAD_DIR
+        DOWNLOAD_DIR,
+        {
+            fallthrough: false
+        }
     )
 );
 
-/*
-KIỂM TRA SERVER
---------------------------------------------------------------------------
-*/
+
+// ============================================================
+// API HEALTH
+// ============================================================
 
 app.get(
     "/api/health",
+    (req, res) => {
 
-    (
-        req,
-        res
-    ) => {
+        const categories =
+            getCategories();
+
 
         res.json({
 
@@ -400,42 +731,137 @@ app.get(
                 true,
 
             message:
-                "Server đang hoạt động",
+                "TikSave server đang hoạt động",
+
+            port:
+                PORT,
 
             categories:
-                ALLOWED_CATEGORIES,
+                categories,
+
+            categoryCount:
+                categories.length
 
         });
 
     }
 );
 
-/*
-TẢI VIDEO VÀ CHÈN NHẠC
---------------------------------------------------------------------------
-*/
+
+// ============================================================
+// API CATEGORIES
+// ============================================================
+//
+// Frontend có thể gọi:
+//
+// GET /api/categories
+//
+// ============================================================
+
+app.get(
+    "/api/categories",
+    (req, res) => {
+
+        try {
+
+            const categories =
+                getCategories();
+
+
+            const result =
+                categories.map(
+                    (category) => {
+
+                        const musicFiles =
+                            getMusicFiles(
+                                category
+                            );
+
+
+                        return {
+
+                            value:
+                                category,
+
+                            name:
+                                getCategoryDisplayName(
+                                    category
+                                ),
+
+                            musicCount:
+                                musicFiles.length,
+
+                            folder:
+                                `music/${category}`
+
+                        };
+
+                    }
+                );
+
+
+            res.json({
+
+                success:
+                    true,
+
+                categories:
+                    result
+
+            });
+
+        } catch (
+            error
+        ) {
+
+            console.error(
+                "Lỗi /api/categories:",
+                error
+            );
+
+
+            res
+                .status(500)
+                .json({
+
+                    success:
+                        false,
+
+                    message:
+                        "Không thể lấy danh sách chủ đề",
+
+                    error:
+                        error.message
+
+                });
+
+        }
+
+    }
+);
+
+
+// ============================================================
+// API DOWNLOAD
+// ============================================================
 
 app.post(
     "/api/download",
-
-    (
-        req,
-        res
-    ) => {
+    async (req, res) => {
 
         const {
             url,
-            category,
+            category
         } = req.body;
 
-        /*
-        |--------------------------------------------------------------------------
-        | KIỂM TRA LINK
-        |--------------------------------------------------------------------------
-        */
+
+        // ----------------------------------------------------
+        // KIỂM TRA URL
+        // ----------------------------------------------------
 
         if (
-            !url
+            typeof url !== "string" ||
+            url.trim() === ""
         ) {
 
             return res
@@ -446,15 +872,62 @@ app.post(
                         false,
 
                     message:
-                        "Vui lòng nhập link TikTok",
+                        "Vui lòng nhập link TikTok"
 
                 });
 
         }
 
+
+        const cleanUrl =
+            url.trim();
+
+
+        // ----------------------------------------------------
+        // KIỂM TRA TIKTOK
+        // ----------------------------------------------------
+
+        let parsedUrl;
+
+        try {
+
+            parsedUrl =
+                new URL(
+                    cleanUrl
+                );
+
+        } catch (
+            error
+        ) {
+
+            return res
+                .status(400)
+                .json({
+
+                    success:
+                        false,
+
+                    message:
+                        "Link không hợp lệ"
+
+                });
+
+        }
+
+
+        const hostname =
+            parsedUrl.hostname
+                .toLowerCase()
+                .replace(
+                    /^www\./,
+                    ""
+                );
+
+
         if (
-            !url.includes(
-                "tiktok.com"
+            hostname !== "tiktok.com" &&
+            !hostname.endsWith(
+                ".tiktok.com"
             )
         ) {
 
@@ -466,20 +939,20 @@ app.post(
                         false,
 
                     message:
-                        "Link không phải TikTok",
+                        "Link phải là TikTok"
 
                 });
 
         }
 
-        /*
-        |--------------------------------------------------------------------------
-        | KIỂM TRA CHỦ ĐỀ
-        |--------------------------------------------------------------------------
-        */
+
+        // ----------------------------------------------------
+        // KIỂM TRA CATEGORY
+        // ----------------------------------------------------
 
         if (
-            !ALLOWED_CATEGORIES.includes(
+            typeof category !== "string" ||
+            !categoryExists(
                 category
             )
         ) {
@@ -494,156 +967,215 @@ app.post(
                     message:
                         "Chủ đề không hợp lệ",
 
+                    categories:
+                        getCategories()
+
                 });
 
         }
 
-        /*
-        |--------------------------------------------------------------------------
-        | TẠO TÊN FILE
-        |--------------------------------------------------------------------------
-        */
+
+        // ----------------------------------------------------
+        // LẤY DANH SÁCH NHẠC
+        // ----------------------------------------------------
+
+        let selectedMusic;
+
+
+        try {
+
+            selectedMusic =
+                getCurrentMusic(
+                    category
+                );
+
+        } catch (
+            error
+        ) {
+
+            return res
+                .status(400)
+                .json({
+
+                    success:
+                        false,
+
+                    message:
+                        error.message,
+
+                    category:
+                        category,
+
+                    folder:
+                        `music/${category}`
+
+                });
+
+        }
+
+
+        // ----------------------------------------------------
+        // TẠO ID
+        // ----------------------------------------------------
 
         const id =
-            "tiktok_" +
-            Date.now();
+            `tiktok_${Date.now()}_${Math.random()
+                .toString(36)
+                .slice(2, 8)}`;
+
+
+        const originalFile =
+            `${id}_original.mp4`;
+
+
+        const outputFile =
+            `${id}_${category}_with_music.mp4`;
+
 
         const originalPath =
             path.join(
-
                 DOWNLOAD_DIR,
-
-                id +
-                "_original.mp4"
-
+                originalFile
             );
 
-        const outputFile =
-            id +
-            "_" +
-            category +
-            "_with_music.mp4";
 
         const outputPath =
             path.join(
-
                 DOWNLOAD_DIR,
-
                 outputFile
-
             );
 
+
+        console.log("");
         console.log(
-            "\n================================"
+            "=============================================="
+        );
+        console.log(
+            "TIKSAVE - BẮT ĐẦU XỬ LÝ"
+        );
+        console.log(
+            "=============================================="
         );
 
         console.log(
-            "Bắt đầu tải video TikTok"
+            "URL:",
+            cleanUrl
         );
 
         console.log(
-            "Chủ đề:",
+            "Category:",
             category
         );
 
         console.log(
-            "Link:",
-            url
+            "Tên chủ đề:",
+            getCategoryDisplayName(
+                category
+            )
         );
 
-        /*
-        |--------------------------------------------------------------------------
-        | TẢI VIDEO BẰNG YT-DLP
-        |--------------------------------------------------------------------------
-        */
+        console.log(
+            "Nhạc:",
+            selectedMusic.file
+        );
+
+        console.log(
+            "Bài:",
+            `${selectedMusic.number}/${selectedMusic.total}`
+        );
+
+
+        // ====================================================
+        // YT-DLP
+        // ====================================================
 
         const ytDlp =
             spawn(
-
                 "yt-dlp",
-
                 [
 
                     "--no-playlist",
 
                     "--format",
-
                     "best[ext=mp4]/best",
 
                     "--merge-output-format",
-
                     "mp4",
 
                     "--force-overwrites",
 
-                    "-o",
+                    "--no-warnings",
 
+                    "--output",
                     originalPath,
 
-                    url,
+                    cleanUrl
 
-                ]
-
+                ],
+                {
+                    windowsHide:
+                        true
+                }
             );
 
-        let errorText = "";
+
+        let ytDlpError = "";
+
 
         ytDlp.stdout.on(
-
             "data",
-
-            (
-                data
-            ) => {
+            (data) => {
 
                 console.log(
-                    data.toString()
+                    "[yt-dlp]",
+                    data
+                        .toString()
+                        .trim()
                 );
 
             }
-
         );
 
+
         ytDlp.stderr.on(
-
             "data",
-
-            (
-                data
-            ) => {
+            (data) => {
 
                 const text =
                     data.toString();
 
-                errorText +=
+
+                ytDlpError +=
                     text;
 
+
                 console.log(
-                    text
+                    "[yt-dlp]",
+                    text.trim()
                 );
 
             }
-
         );
 
-        /*
-        |--------------------------------------------------------------------------
-        | LỖI YT-DLP
-        |--------------------------------------------------------------------------
-        */
+
+        // ====================================================
+        // YT-DLP ERROR
+        // ====================================================
 
         ytDlp.on(
-
             "error",
-
-            (
-                error
-            ) => {
+            (error) => {
 
                 console.error(
-                    "Lỗi yt-dlp:",
-                    error
+                    "Không thể chạy yt-dlp:",
+                    error.message
                 );
+
+
+                safeDeleteFile(
+                    originalPath
+                );
+
 
                 if (
                     !res.headersSent
@@ -660,33 +1192,38 @@ app.post(
                                 "Không chạy được yt-dlp",
 
                             error:
-                                error.message,
+                                error.message
 
                         });
 
                 }
 
             }
-
         );
 
-        /*
-        |--------------------------------------------------------------------------
-        | SAU KHI TẢI VIDEO
-        |--------------------------------------------------------------------------
-        */
+
+        // ====================================================
+        // YT-DLP CLOSE
+        // ====================================================
 
         ytDlp.on(
-
             "close",
-
-            async (
-                code
-            ) => {
+            async (code) => {
 
                 if (
                     code !== 0
                 ) {
+
+                    console.error(
+                        "yt-dlp exit code:",
+                        code
+                    );
+
+
+                    safeDeleteFile(
+                        originalPath
+                    );
+
 
                     return res
                         .status(500)
@@ -699,13 +1236,18 @@ app.post(
                                 "Tải video TikTok thất bại",
 
                             error:
-                                errorText.slice(
-                                    -1500
-                                ),
+                                ytDlpError.slice(
+                                    -2000
+                                )
 
                         });
 
                 }
+
+
+                // ------------------------------------------------
+                // KIỂM TRA FILE GỐC
+                // ------------------------------------------------
 
                 if (
                     !fs.existsSync(
@@ -721,54 +1263,23 @@ app.post(
                                 false,
 
                             message:
-                                "Không tìm thấy video sau khi tải",
+                                "Không tìm thấy video sau khi tải"
 
                         });
 
                 }
 
+
+                // =================================================
+                // FFMPEG
+                // =================================================
+
                 try {
-
-                    /*
-                    |--------------------------------------------------------------------------
-                    | CHỌN NHẠC THEO CHỦ ĐỀ
-                    |--------------------------------------------------------------------------
-                    */
-
-                    const selectedMusic =
-                        getCurrentMusic(
-                            category
-                        );
-
-                    console.log(
-
-                        "Đang dùng nhạc " +
-
-                        selectedMusic.number +
-
-                        "/" +
-
-                        selectedMusic.total +
-
-                        " của chủ đề " +
-
-                        category +
-
-                        ": " +
-
-                        selectedMusic.file
-
-                    );
-
-                    /*
-                    |--------------------------------------------------------------------------
-                    | CHÈN NHẠC
-                    |--------------------------------------------------------------------------
-                    */
 
                     console.log(
                         "Đang chèn nhạc..."
                     );
+
 
                     await execFileAsync(
 
@@ -778,71 +1289,86 @@ app.post(
 
                             "-y",
 
-                            "-i",
+                            // -------------------------------
+                            // VIDEO INPUT
+                            // -------------------------------
 
+                            "-i",
                             originalPath,
 
-                            "-stream_loop",
 
+                            // -------------------------------
+                            // MUSIC INPUT
+                            // -------------------------------
+
+                            "-stream_loop",
                             "-1",
 
                             "-i",
-
                             selectedMusic.path,
 
-                            /*
-                            Chỉ lấy hình TikTok
-                            */
+
+                            // -------------------------------
+                            // VIDEO STREAM
+                            // -------------------------------
 
                             "-map",
-
                             "0:v:0",
 
-                            /*
-                            Chỉ lấy nhạc mới
-                            */
+
+                            // -------------------------------
+                            // AUDIO STREAM
+                            // -------------------------------
 
                             "-map",
-
                             "1:a:0",
 
-                            /*
-                            Giữ nguyên chất lượng video
-                            */
+
+                            // -------------------------------
+                            // VIDEO
+                            // -------------------------------
 
                             "-c:v",
-
                             "copy",
 
-                            /*
-                            Chuyển nhạc sang AAC
-                            */
+
+                            // -------------------------------
+                            // AUDIO
+                            // -------------------------------
 
                             "-c:a",
-
                             "aac",
 
                             "-b:a",
-
                             "192k",
 
-                            /*
-                            Video kết thúc thì nhạc dừng
-                            */
+
+                            // -------------------------------
+                            // DỪNG KHI VIDEO HẾT
+                            // -------------------------------
 
                             "-shortest",
 
-                            outputPath,
 
-                        ]
+                            // -------------------------------
+                            // OUTPUT
+                            // -------------------------------
+
+                            outputPath
+
+                        ],
+
+                        {
+                            maxBuffer:
+                                10 * 1024 * 1024
+                        }
 
                     );
 
-                    /*
-                    |--------------------------------------------------------------------------
-                    | KIỂM TRA FILE
-                    |--------------------------------------------------------------------------
-                    */
+
+                    // =================================================
+                    // KIỂM TRA OUTPUT
+                    // =================================================
 
                     if (
                         !fs.existsSync(
@@ -851,31 +1377,32 @@ app.post(
                     ) {
 
                         throw new Error(
-                            "FFmpeg không tạo video"
+                            "FFmpeg không tạo được video"
                         );
 
                     }
 
-                    const outputSize =
+
+                    const outputStats =
                         fs.statSync(
                             outputPath
-                        ).size;
+                        );
+
 
                     if (
-                        outputSize <= 0
+                        outputStats.size <= 0
                     ) {
 
                         throw new Error(
-                            "Video tạo ra bị rỗng"
+                            "Video đầu ra bị rỗng"
                         );
 
                     }
 
-                    /*
-                    |--------------------------------------------------------------------------
-                    | CHUYỂN SANG BÀI TIẾP THEO
-                    |--------------------------------------------------------------------------
-                    */
+
+                    // =================================================
+                    // CHUYỂN SANG BÀI TIẾP THEO
+                    // =================================================
 
                     saveNextMusic(
 
@@ -887,33 +1414,48 @@ app.post(
 
                     );
 
-                    console.log(
-                        "Đã chèn nhạc thành công"
+
+                    // =================================================
+                    // XÓA VIDEO GỐC
+                    // =================================================
+
+                    safeDeleteFile(
+                        originalPath
                     );
 
-                    /*
-                    |--------------------------------------------------------------------------
-                    | XÓA VIDEO GỐC
-                    |--------------------------------------------------------------------------
-                    */
 
-                    if (
-                        fs.existsSync(
-                            originalPath
-                        )
-                    ) {
+                    // =================================================
+                    // TRẢ KẾT QUẢ
+                    // =================================================
 
-                        fs.unlinkSync(
-                            originalPath
-                        );
+                    const videoUrl =
+                        `/videos/${encodeURIComponent(
+                            outputFile
+                        )}?v=${Date.now()}`;
 
-                    }
 
-                    /*
-                    |--------------------------------------------------------------------------
-                    | TRẢ KẾT QUẢ
-                    |--------------------------------------------------------------------------
-                    */
+                    console.log(
+                        "=============================================="
+                    );
+
+                    console.log(
+                        "HOÀN TẤT"
+                    );
+
+                    console.log(
+                        "Video:",
+                        outputFile
+                    );
+
+                    console.log(
+                        "Nhạc:",
+                        selectedMusic.file
+                    );
+
+                    console.log(
+                        "=============================================="
+                    );
+
 
                     return res.json({
 
@@ -924,14 +1466,7 @@ app.post(
                             "Tải video và chèn nhạc thành công",
 
                         videoUrl:
-
-                            "/videos/" +
-
-                            outputFile +
-
-                            "?v=" +
-
-                            Date.now(),
+                            videoUrl,
 
                         fileName:
                             outputFile,
@@ -939,22 +1474,42 @@ app.post(
                         category:
                             category,
 
+                        categoryName:
+                            getCategoryDisplayName(
+                                category
+                            ),
+
                         music:
                             selectedMusic.file,
 
                         musicNumber:
                             selectedMusic.number,
 
+                        musicTotal:
+                            selectedMusic.total
+
                     });
 
+
                 } catch (
-                error
+                    error
                 ) {
 
                     console.error(
-                        "Lỗi xử lý video:",
+                        "FFmpeg error:",
                         error
                     );
+
+
+                    // Xóa file lỗi
+                    safeDeleteFile(
+                        originalPath
+                    );
+
+                    safeDeleteFile(
+                        outputPath
+                    );
+
 
                     return res
                         .status(500)
@@ -964,62 +1519,172 @@ app.post(
                                 false,
 
                             message:
-                                "Không thể chèn nhạc",
+                                "Không thể chèn nhạc vào video",
 
                             error:
-                                error.message,
+                                error.message
 
                         });
 
                 }
 
             }
-
         );
 
     }
-
 );
 
-/*
-CHẠY SERVER
---------------------------------------------------------------------------
-*/
+
+// ============================================================
+// 404 API
+// ============================================================
+
+app.use(
+    "/api",
+    (req, res) => {
+
+        res
+            .status(404)
+            .json({
+
+                success:
+                    false,
+
+                message:
+                    "API không tồn tại",
+
+                path:
+                    req.path
+
+            });
+
+    }
+);
+
+
+// ============================================================
+// ERROR HANDLER
+// ============================================================
+
+app.use(
+    (error, req, res, next) => {
+
+        console.error(
+            "Server error:",
+            error
+        );
+
+
+        if (
+            res.headersSent
+        ) {
+
+            return next(
+                error
+            );
+
+        }
+
+
+        res
+            .status(500)
+            .json({
+
+                success:
+                    false,
+
+                message:
+                    "Lỗi máy chủ",
+
+                error:
+                    error.message
+
+            });
+
+    }
+);
+
+
+// ============================================================
+// START SERVER
+// ============================================================
 
 app.listen(
-
     PORT,
-
     () => {
 
+        console.log("");
         console.log(
-            "================================"
+            "=================================================="
         );
 
         console.log(
-            "Website: http://localhost:" +
-            PORT
+            "                 TIKSAVE SERVER"
         );
 
         console.log(
-            "Video:",
-            DOWNLOAD_DIR
+            "=================================================="
         );
 
         console.log(
-            "Nhạc:",
-            MUSIC_DIR
+            `Website : http://localhost:${PORT}`
         );
 
         console.log(
-            "Chủ đề:",
-            ALLOWED_CATEGORIES
+            `Music   : ${MUSIC_DIR}`
         );
 
         console.log(
-            "================================"
+            `Videos  : ${DOWNLOAD_DIR}`
+        );
+
+        console.log(
+            "--------------------------------------------------"
+        );
+
+        console.log(
+            "Các chủ đề hiện có:"
+        );
+
+
+        const categories =
+            getCategories();
+
+
+        if (
+            categories.length === 0
+        ) {
+
+            console.log(
+                "Chưa có chủ đề."
+            );
+
+        } else {
+
+            categories.forEach(
+                (category, index) => {
+
+                    const musicCount =
+                        getMusicFiles(
+                            category
+                        ).length;
+
+
+                    console.log(
+                        `${index + 1}. ${getCategoryDisplayName(
+                            category
+                        )} → ${musicCount} bài`
+                    );
+
+                }
+            );
+
+        }
+
+
+        console.log(
+            "=================================================="
         );
 
     }
-
 );

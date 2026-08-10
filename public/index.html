@@ -1,6 +1,5 @@
 
 <!DOCTYPE html>
-
 <html lang="vi">
 
 <head>
@@ -12,100 +11,71 @@
     content="width=device-width, initial-scale=1.0"
   >
 
-  <title>TikSave</title>
+  <title>TikSave - Tải video TikTok</title>
+
+
+  <!-- =====================================================
+       CSS
+  ====================================================== -->
 
   <style>
 
-    /* =========================
-       RESET
-    ========================= */
-
     * {
       box-sizing: border-box;
+      margin: 0;
+      padding: 0;
     }
 
-    body {
-      margin: 0;
 
+    body {
       min-height: 100vh;
 
-      display: flex;
-
-      align-items: center;
-
-      justify-content: center;
-
-      padding: 20px;
-
-      color: white;
-
       font-family:
+        -apple-system,
+        BlinkMacSystemFont,
+        "Segoe UI",
+        Roboto,
         Arial,
         sans-serif;
 
       background:
-        radial-gradient(
-          circle at top left,
-          #54218b,
-          transparent 40%
-        ),
-        radial-gradient(
-          circle at bottom right,
-          rgba(
-            236,
-            72,
-            153,
-            0.2
-          ),
-          transparent 35%
-        ),
         linear-gradient(
           135deg,
-          #09090b,
-          #181020
+          #0f172a 0%,
+          #111827 45%,
+          #1e1b4b 100%
         );
+
+      color: #ffffff;
+
+      display: flex;
+      justify-content: center;
+      align-items: center;
+
+      padding: 30px 16px;
     }
 
-    /* =========================
-       CARD
-    ========================= */
 
-    .card {
+    /* =====================================================
+       CONTAINER
+    ====================================================== */
+
+    .container {
       width: 100%;
-
-      max-width: 760px;
-
-      padding: 50px;
-
-      text-align: center;
-
-      border:
-        1px solid
-        rgba(
-          255,
-          255,
-          255,
-          0.1
-        );
-
-      border-radius: 30px;
+      max-width: 650px;
 
       background:
-        rgba(
-          255,
-          255,
-          255,
-          0.06
-        );
+        rgba(15, 23, 42, 0.92);
+
+      border:
+        1px solid rgba(255, 255, 255, 0.10);
+
+      border-radius: 24px;
+
+      padding: 38px;
 
       box-shadow:
-        0 30px 80px
-        rgba(
-          0,
-          0,
-          0,
-          0.4
-        );
+        0 25px 70px rgba(0, 0, 0, 0.45);
 
       backdrop-filter:
         blur(20px);
@@ -114,752 +84,661 @@
         blur(20px);
     }
 
-    /* =========================
+
+    /* =====================================================
        LOGO
-    ========================= */
+    ====================================================== */
 
     .logo {
-      display: inline-block;
+      text-align: center;
 
-      padding:
-        10px 18px;
+      font-size: 32px;
 
-      border-radius:
-        50px;
+      font-weight: 800;
 
-      color:
-        white;
+      letter-spacing: -1px;
 
-      font-size:
-        20px;
-
-      font-weight:
-        bold;
+      margin-bottom: 12px;
 
       background:
         linear-gradient(
           90deg,
-          #8b5cf6,
-          #ec4899
+          #25f4ee,
+          #ffffff,
+          #fe2c55
         );
 
-      box-shadow:
-        0 8px 25px
-        rgba(
-          168,
-          85,
-          247,
-          0.3
-        );
+      -webkit-background-clip: text;
+      background-clip: text;
+
+      -webkit-text-fill-color:
+        transparent;
     }
+
+
+    /* =====================================================
+       TITLE
+    ====================================================== */
 
     h1 {
-      margin:
-        25px 0 10px;
+      text-align: center;
 
-      font-size:
-        42px;
+      font-size: 30px;
 
-      line-height:
-        1.2;
+      line-height: 1.25;
+
+      margin-bottom: 10px;
     }
+
 
     .description {
-      margin:
-        0;
+      text-align: center;
 
-      color:
-        #b8b1be;
+      color: #94a3b8;
 
-      line-height:
-        1.6;
+      font-size: 15px;
+
+      line-height: 1.6;
+
+      margin-bottom: 30px;
     }
 
-    /* =========================
+
+    /* =====================================================
        FORM
-    ========================= */
+    ====================================================== */
 
     .form-group {
-      margin-top:
-        25px;
-
-      text-align:
-        left;
+      margin-bottom: 22px;
     }
+
 
     .form-label {
-      display:
-        flex;
+      display: block;
 
-      align-items:
-        center;
+      margin-bottom: 9px;
 
-      gap:
-        8px;
+      font-size: 14px;
 
-      margin-bottom:
-        10px;
+      font-weight: 600;
 
-      color:
-        #f3e8ff;
-
-      font-size:
-        14px;
-
-      font-weight:
-        600;
+      color: #e2e8f0;
     }
 
-    /* =========================
-       INPUT LINK
-    ========================= */
 
-    input[type="text"] {
-      width:
-        100%;
+    /* =====================================================
+       INPUT
+    ====================================================== */
 
-      height:
-        54px;
+    #url {
+      width: 100%;
 
-      padding:
-        0 18px;
+      height: 54px;
 
       border:
-        1px solid
-        rgba(
-          255,
-          255,
-          255,
-          0.12
-        );
+        1px solid #334155;
 
-      outline:
-        none;
-
-      border-radius:
-        14px;
-
-      color:
-        white;
-
-      font-size:
-        15px;
+      border-radius: 14px;
 
       background:
-        rgba(
-          255,
-          255,
-          255,
-          0.06
-        );
+        #0f172a;
+
+      color: #ffffff;
+
+      padding:
+        0 16px;
+
+      font-size: 15px;
+
+      outline: none;
 
       transition:
-        0.25s ease;
+        0.2s ease;
     }
 
-    input[type="text"]::placeholder {
-      color:
-        rgba(
-          255,
-          255,
-          255,
-          0.4
-        );
+
+    #url::placeholder {
+      color: #64748b;
     }
 
-    input[type="text"]:hover {
+
+    #url:focus {
       border-color:
-        rgba(
-          192,
-          132,
-          252,
-          0.55
-        );
-    }
-
-    input[type="text"]:focus {
-      border-color:
-        #a855f7;
-
-      background:
-        rgba(
-          168,
-          85,
-          247,
-          0.08
-        );
+        #25f4ee;
 
       box-shadow:
-        0 0 0 4px
-        rgba(
-          168,
-          85,
-          247,
-          0.14
-        );
+        0 0 0 3px
+        rgba(37, 244, 238, 0.10);
     }
 
-    input[type="text"]:disabled {
-      opacity:
-        0.55;
 
-      cursor:
-        not-allowed;
-    }
-
-    /* =========================
-       CUSTOM DROPDOWN
-    ========================= */
+    /* =====================================================
+       DROPDOWN
+    ====================================================== */
 
     .custom-dropdown {
-      position:
-        relative;
+      position: relative;
 
-      width:
-        100%;
+      width: 100%;
     }
 
+
     .dropdown-selected {
-      width:
-        100%;
+      width: 100%;
 
-      min-height:
-        48px;
-
-      display:
-        flex;
-
-      align-items:
-        center;
-
-      justify-content:
-        space-between;
+      min-height: 54px;
 
       padding:
         0 16px;
 
       border:
-        1px solid
-        rgba(
-          255,
-          255,
-          255,
-          0.12
-        );
+        1px solid #334155;
 
-      border-radius:
-        14px;
-
-      color:
-        white;
-
-      font-size:
-        14px;
-
-      font-weight:
-        500;
+      border-radius: 14px;
 
       background:
-        rgba(
-          255,
-          255,
-          255,
-          0.06
-        );
+        #0f172a;
 
-      box-shadow:
-        none;
+      color: #ffffff;
 
-      cursor:
-        pointer;
+      display: flex;
+
+      align-items: center;
+
+      justify-content: space-between;
+
+      cursor: pointer;
+
+      font-size: 15px;
 
       transition:
         0.2s ease;
     }
 
+
     .dropdown-selected:hover {
       border-color:
-        rgba(
-          192,
-          132,
-          252,
-          0.6
-        );
-
-      background:
-        rgba(
-          255,
-          255,
-          255,
-          0.09
-        );
-
-      transform:
-        none;
-
-      box-shadow:
-        none;
+        #475569;
     }
+
 
     .custom-dropdown.open
     .dropdown-selected {
       border-color:
-        #a855f7;
+        #25f4ee;
 
-      box-shadow:
-        0 0 0 3px
-        rgba(
-          168,
-          85,
-          247,
-          0.13
-        );
+      border-radius:
+        14px 14px 0 0;
     }
 
-    .dropdown-selected:disabled {
-      opacity:
-        0.55;
-
-      cursor:
-        not-allowed;
-    }
 
     .dropdown-arrow {
-      color:
-        #d8b4fe;
+      font-size: 20px;
 
-      font-size:
-        20px;
-
-      line-height:
-        1;
+      color: #94a3b8;
 
       transition:
-        transform
-        0.25s ease;
+        transform 0.2s ease;
     }
+
 
     .custom-dropdown.open
     .dropdown-arrow {
       transform:
-        rotate(
-          180deg
-        );
+        rotate(180deg);
     }
 
-    /* MENU */
+
+    /* =====================================================
+       DROPDOWN MENU
+    ====================================================== */
 
     .dropdown-menu {
-      position:
-        absolute;
+      position: absolute;
 
-      z-index:
-        100;
+      top: 100%;
 
-      top:
-        calc(
-          100% + 8px
-        );
+      left: 0;
 
-      left:
-        0;
+      width: 100%;
 
-      width:
-        100%;
+      max-height: 300px;
 
-      padding:
-        6px;
-
-      border:
-        1px solid
-        rgba(
-          255,
-          255,
-          255,
-          0.1
-        );
-
-      border-radius:
-        14px;
+      overflow-y: auto;
 
       background:
-        #1b1026;
+        #111827;
+
+      border:
+        1px solid #334155;
+
+      border-top: none;
+
+      border-radius:
+        0 0 14px 14px;
+
+      z-index: 1000;
+
+      display: none;
 
       box-shadow:
-        0 18px 45px
-        rgba(
-          0,
-          0,
-          0,
-          0.45
-        );
-
-      opacity:
-        0;
-
-      visibility:
-        hidden;
-
-      transform:
-        translateY(
-          -8px
-        );
-
-      transition:
-        0.2s ease;
+        0 20px 35px
+        rgba(0, 0, 0, 0.35);
     }
+
 
     .custom-dropdown.open
     .dropdown-menu {
-      opacity:
-        1;
-
-      visibility:
-        visible;
-
-      transform:
-        translateY(
-          0
-        );
+      display: block;
     }
 
-    /* DROPDOWN ITEM */
+
+    /* =====================================================
+       DROPDOWN ITEM
+    ====================================================== */
 
     .dropdown-item {
-      width:
-        100%;
+      width: 100%;
 
-      min-height:
-        42px;
-
-      display:
-        flex;
-
-      align-items:
-        center;
+      min-height: 52px;
 
       padding:
-        0 12px;
+        10px 15px;
 
-      border:
-        none;
+      border: none;
 
-      border-radius:
-        10px;
-
-      color:
-        #e9d5ff;
-
-      font-size:
-        14px;
-
-      font-weight:
-        500;
-
-      text-align:
-        left;
+      border-bottom:
+        1px solid
+        rgba(255, 255, 255, 0.05);
 
       background:
         transparent;
 
-      box-shadow:
-        none;
+      color: #e2e8f0;
 
-      cursor:
-        pointer;
+      display: flex;
+
+      align-items: center;
+
+      justify-content: space-between;
+
+      gap: 12px;
+
+      text-align: left;
+
+      cursor: pointer;
+
+      font-size: 14px;
 
       transition:
-        0.18s ease;
+        background 0.15s ease,
+        color 0.15s ease;
     }
+
 
     .dropdown-item:hover {
-      color:
-        white;
-
       background:
-        rgba(
-          168,
-          85,
-          247,
-          0.2
-        );
+        rgba(37, 244, 238, 0.08);
 
-      transform:
-        none;
-
-      box-shadow:
-        none;
+      color:
+        #25f4ee;
     }
+
 
     .dropdown-item.active {
-      color:
-        white;
-
       background:
-        linear-gradient(
-          90deg,
-          rgba(
-            124,
-            58,
-            237,
-            0.55
-          ),
-          rgba(
-            219,
-            39,
-            119,
-            0.25
-          )
-        );
+        rgba(37, 244, 238, 0.12);
+
+      color:
+        #25f4ee;
     }
 
-    /* =========================
-       BUTTON DOWNLOAD
-    ========================= */
+
+    .dropdown-item small {
+      color: #64748b;
+
+      white-space: nowrap;
+
+      font-size: 12px;
+    }
+
+
+    .dropdown-empty {
+      padding: 18px;
+
+      text-align: center;
+
+      color: #94a3b8;
+
+      font-size: 14px;
+    }
+
+
+    /* =====================================================
+       HIDDEN CATEGORY
+    ====================================================== */
+
+    #category {
+      display: none;
+    }
+
+
+    /* =====================================================
+       BUTTON
+    ====================================================== */
 
     .input-box {
-      display:
-        flex;
-
-      margin-top:
-        22px;
+      margin-top: 28px;
     }
 
+
     #downloadButton {
-      width:
-        100%;
+      width: 100%;
 
-      min-height:
-        56px;
+      min-height: 56px;
 
-      padding:
-        16px;
+      border: none;
 
-      border:
-        none;
-
-      border-radius:
-        15px;
-
-      color:
-        white;
-
-      font-size:
-        15px;
-
-      font-weight:
-        bold;
+      border-radius: 15px;
 
       background:
         linear-gradient(
-          90deg,
-          #7c3aed,
-          #db2777
+          135deg,
+          #25f4ee,
+          #22d3ee
         );
 
-      box-shadow:
-        0 12px 30px
-        rgba(
-          124,
-          58,
-          237,
-          0.3
-        );
+      color:
+        #06111a;
 
-      cursor:
-        pointer;
+      font-size: 16px;
+
+      font-weight: 750;
+
+      cursor: pointer;
 
       transition:
-        0.2s ease;
+        transform 0.15s ease,
+        box-shadow 0.15s ease,
+        opacity 0.15s ease;
     }
+
 
     #downloadButton:hover {
       transform:
-        translateY(
-          -2px
-        );
+        translateY(-2px);
 
       box-shadow:
-        0 18px 35px
-        rgba(
-          124,
-          58,
-          237,
-          0.4
-        );
+        0 12px 30px
+        rgba(37, 244, 238, 0.20);
     }
 
-    #downloadButton:disabled {
-      opacity:
-        0.6;
 
+    #downloadButton:active {
+      transform:
+        translateY(0);
+    }
+
+
+    #downloadButton:disabled {
       cursor:
         not-allowed;
 
+      opacity:
+        0.55;
+
       transform:
         none;
+
+      box-shadow:
+        none;
     }
 
-    /* =========================
+
+    /* =====================================================
        MESSAGE
-    ========================= */
+    ====================================================== */
 
     #message {
-      min-height:
-        25px;
-
-      margin-top:
-        22px;
-
-      color:
-        #ddd;
-
-      line-height:
-        1.5;
-    }
-
-    /* =========================
-       MUSIC INFO
-    ========================= */
-
-    .music-info {
-      display:
-        none;
-
-      margin-top:
-        12px;
+      margin-top: 20px;
 
       padding:
-        14px;
+        12px 15px;
+
+      border-radius: 12px;
+
+      font-size: 14px;
+
+      line-height: 1.5;
+
+      display: none;
+    }
+
+
+    #message:not(:empty) {
+      display: block;
+    }
+
+
+    #message.info {
+      background:
+        rgba(59, 130, 246, 0.10);
+
+      color:
+        #93c5fd;
 
       border:
         1px solid
-        rgba(
-          168,
-          85,
-          247,
-          0.3
-        );
-
-      border-radius:
-        14px;
-
-      color:
-        #e9d5ff;
-
-      background:
-        rgba(
-          124,
-          58,
-          237,
-          0.12
-        );
+        rgba(59, 130, 246, 0.20);
     }
 
-    /* =========================
-       VIDEO RESULT
-    ========================= */
+
+    #message.success {
+      background:
+        rgba(34, 197, 94, 0.10);
+
+      color:
+        #86efac;
+
+      border:
+        1px solid
+        rgba(34, 197, 94, 0.20);
+    }
+
+
+    #message.error {
+      background:
+        rgba(239, 68, 68, 0.10);
+
+      color:
+        #fca5a5;
+
+      border:
+        1px solid
+        rgba(239, 68, 68, 0.20);
+    }
+
+
+    /* =====================================================
+       MUSIC INFO
+    ====================================================== */
+
+    .music-info {
+      margin-top: 12px;
+
+      color: #94a3b8;
+
+      font-size: 13px;
+
+      line-height: 1.5;
+
+      text-align: center;
+
+      min-height: 20px;
+    }
+
+
+    /* =====================================================
+       RESULT
+    ====================================================== */
 
     .result {
-      display:
-        none;
+      margin-top: 28px;
 
-      margin-top:
-        30px;
+      padding-top: 25px;
+
+      border-top:
+        1px solid
+        rgba(255, 255, 255, 0.08);
     }
 
-    video {
-      width:
-        100%;
 
-      max-height:
-        520px;
+    #video {
+      width: 100%;
 
-      border-radius:
-        20px;
+      max-height: 600px;
+
+      display: block;
 
       background:
-        black;
+        #000;
 
-      box-shadow:
-        0 20px 50px
-        rgba(
-          0,
-          0,
-          0,
-          0.35
-        );
+      border-radius: 16px;
+
+      object-fit: contain;
     }
+
+
+    /* =====================================================
+       DOWNLOAD LINK
+    ====================================================== */
 
     .download-link {
-      display:
-        inline-block;
+      display: block;
 
-      margin-top:
-        18px;
+      width: 100%;
+
+      margin-top: 16px;
 
       padding:
-        15px 25px;
+        14px 18px;
 
-      border-radius:
-        14px;
-
-      color:
-        white;
-
-      font-weight:
-        bold;
-
-      text-decoration:
-        none;
+      border-radius: 13px;
 
       background:
-        linear-gradient(
-          90deg,
-          #7c3aed,
-          #db2777
-        );
+        #1e293b;
+
+      border:
+        1px solid #334155;
+
+      color:
+        #ffffff;
+
+      text-align: center;
+
+      text-decoration: none;
+
+      font-size: 14px;
+
+      font-weight: 600;
 
       transition:
         0.2s ease;
     }
 
+
     .download-link:hover {
-      transform:
-        translateY(
-          -2px
-        );
+      background:
+        #334155;
+
+      border-color:
+        #475569;
     }
 
-    /* =========================
+
+    /* =====================================================
+       SCROLLBAR
+    ====================================================== */
+
+    .dropdown-menu::-webkit-scrollbar {
+      width: 7px;
+    }
+
+
+    .dropdown-menu::-webkit-scrollbar-track {
+      background:
+        #0f172a;
+    }
+
+
+    .dropdown-menu::-webkit-scrollbar-thumb {
+      background:
+        #334155;
+
+      border-radius: 10px;
+    }
+
+
+    /* =====================================================
        MOBILE
-    ========================= */
+    ====================================================== */
 
     @media (
-      max-width: 650px
+      max-width: 600px
     ) {
 
       body {
         padding:
-          14px;
+          15px 10px;
+
+        align-items:
+          flex-start;
       }
 
-      .card {
+
+      .container {
+        margin-top:
+          15px;
+
         padding:
-          30px 20px;
+          25px 18px;
 
         border-radius:
-          24px;
+          20px;
       }
+
+
+      .logo {
+        font-size:
+          28px;
+      }
+
 
       h1 {
         font-size:
-          31px;
+          25px;
       }
+
 
       .description {
         font-size:
           14px;
+
+        margin-bottom:
+          24px;
+      }
+
+
+      #url,
+      .dropdown-selected {
+        min-height:
+          52px;
+      }
+
+
+      #downloadButton {
+        min-height:
+          54px;
       }
 
     }
@@ -868,28 +747,44 @@
 
 </head>
 
+
 <body>
 
-  <main class="card">
 
-    <!-- LOGO -->
+  <!-- =====================================================
+       MAIN CONTAINER
+  ====================================================== -->
+
+  <main class="container">
+
+
+    <!-- ===================================================
+         LOGO
+    ==================================================== -->
 
     <div class="logo">
       TikSave
     </div>
 
-    <!-- TITLE -->
+
+    <!-- ===================================================
+         TITLE
+    ==================================================== -->
 
     <h1>
       Tải video TikTok
     </h1>
+
 
     <p class="description">
       Tải video TikTok và tự động
       chèn nhạc theo chủ đề
     </p>
 
-    <!-- LINK TIKTOK -->
+
+    <!-- ===================================================
+         URL
+    ==================================================== -->
 
     <div class="form-group">
 
@@ -900,28 +795,38 @@
         🔗 Link TikTok
       </label>
 
+
       <input
         id="url"
         type="text"
         placeholder="Dán link TikTok vào đây..."
+        autocomplete="off"
       >
 
     </div>
 
-    <!-- CHỌN CHỦ ĐỀ -->
+
+    <!-- ===================================================
+         CATEGORY
+    ==================================================== -->
 
     <div class="form-group">
 
-      <label class="form-label">
+      <label
+        class="form-label"
+        for="dropdownButton"
+      >
         🎵 Chọn chủ đề nhạc
       </label>
+
 
       <div
         class="custom-dropdown"
         id="customDropdown"
       >
 
-        <!-- Nút đang chọn -->
+
+        <!-- NÚT ĐANG CHỌN -->
 
         <button
           type="button"
@@ -930,8 +835,9 @@
         >
 
           <span id="selectedCategory">
-            🍜 Ẩm thực
+            ⏳ Đang tải chủ đề...
           </span>
+
 
           <span class="dropdown-arrow">
             ⌄
@@ -939,48 +845,38 @@
 
         </button>
 
-        <!-- Danh sách chủ đề -->
+
+        <!-- MENU -->
 
         <div
           class="dropdown-menu"
           id="dropdownMenu"
         >
+        </div>
 
-          <button
-            type="button"
-            class="dropdown-item active"
-            data-value="am-thuc"
-          >
-            🍜 Ẩm thực
-          </button>
-
-          <button
-            type="button"
-            class="dropdown-item"
-            data-value="du-lich"
-          >
-            ✈️ Du lịch
-          </button>
-
-        </div>  
 
       </div>
 
-      <!-- Giá trị gửi API -->
+
+      <!-- GIÁ TRỊ GỬI API -->
 
       <input
         type="hidden"
         id="category"
-        value="am-thuc"
+        value=""
       >
 
     </div>
 
-    <!-- NÚT TẢI -->
+
+    <!-- ===================================================
+         DOWNLOAD BUTTON
+    ==================================================== -->
 
     <div class="input-box">
 
       <button
+        type="button"
         id="downloadButton"
       >
         ⬇ Tải và chèn nhạc
@@ -988,32 +884,42 @@
 
     </div>
 
-    <!-- THÔNG BÁO -->
+
+    <!-- ===================================================
+         MESSAGE
+    ==================================================== -->
 
     <div
       id="message"
     ></div>
 
-    <!-- THÔNG TIN NHẠC -->
+
+    <!-- ===================================================
+         MUSIC INFO
+    ==================================================== -->
 
     <div
       class="music-info"
       id="musicInfo"
     ></div>
 
-    <!-- VIDEO KẾT QUẢ -->
+
+    <!-- ===================================================
+         RESULT
+    ==================================================== -->
 
     <div
       class="result"
       id="result"
+      style="display: none;"
     >
 
       <video
         id="video"
         controls
+        playsinline
       ></video>
 
-      <br>
 
       <a
         id="downloadLink"
@@ -1025,423 +931,1020 @@
 
     </div>
 
+
   </main>
+
+
+  <!-- =====================================================
+       JAVASCRIPT
+  ====================================================== -->
 
   <script>
 
-    /* =========================
-       KHAI BÁO ELEMENT
-    ========================= */
+    "use strict";
+
+
+    // ====================================================
+    // ELEMENTS
+    // ====================================================
 
     const urlInput =
       document.getElementById(
         "url"
       );
 
+
     const categoryInput =
       document.getElementById(
         "category"
       );
 
-    const button =
-      document.getElementById(
-        "downloadButton"
-      );
-
-    const message =
-      document.getElementById(
-        "message"
-      );
-
-    const result =
-      document.getElementById(
-        "result"
-      );
-
-    const video =
-      document.getElementById(
-        "video"
-      );
-
-    const downloadLink =
-      document.getElementById(
-        "downloadLink"
-      );
-
-    const musicInfo =
-      document.getElementById(
-        "musicInfo"
-      );
-
-    /* =========================
-       CUSTOM DROPDOWN
-    ========================= */
-
-    const customDropdown =
-      document.getElementById(
-        "customDropdown"
-      );
 
     const dropdownButton =
       document.getElementById(
         "dropdownButton"
       );
 
+
+    const dropdownMenu =
+      document.getElementById(
+        "dropdownMenu"
+      );
+
+
     const selectedCategory =
       document.getElementById(
         "selectedCategory"
       );
 
-    const dropdownItems =
-      document.querySelectorAll(
-        ".dropdown-item"
+
+    const customDropdown =
+      document.getElementById(
+        "customDropdown"
       );
 
-    /* MỞ / ĐÓNG */
 
-    dropdownButton.addEventListener(
+    const downloadButton =
+      document.getElementById(
+        "downloadButton"
+      );
 
-      "click",
 
-      () => {
+    const message =
+      document.getElementById(
+        "message"
+      );
 
-        if (
-          dropdownButton.disabled
-        ) {
 
-          return;
+    const musicInfo =
+      document.getElementById(
+        "musicInfo"
+      );
 
-        }
 
-        customDropdown
-          .classList
-          .toggle(
-            "open"
-          );
+    const result =
+      document.getElementById(
+        "result"
+      );
 
+
+    const video =
+      document.getElementById(
+        "video"
+      );
+
+
+    const downloadLink =
+      document.getElementById(
+        "downloadLink"
+      );
+
+
+    // ====================================================
+    // STATE
+    // ====================================================
+
+    let categories = [];
+
+    let selectedCategoryData = null;
+
+    let isDownloading = false;
+
+
+    // ====================================================
+    // MESSAGE
+    // ====================================================
+
+    function showMessage(
+      text,
+      type = "info"
+    ) {
+
+      if (!message) {
+        return;
       }
 
-    );
 
-    /* CHỌN CHỦ ĐỀ */
+      message.textContent =
+        text;
 
-    dropdownItems.forEach(
 
-      (
-        item
-      ) => {
+      message.className =
+        type;
 
-        item.addEventListener(
+    }
 
-          "click",
 
-          () => {
+    // ====================================================
+    // MUSIC INFO
+    // ====================================================
 
-            const value =
-              item.dataset.value;
+    function showMusicInfo(
+      text
+    ) {
 
-            const text =
-              item.textContent
-                .trim();
+      if (!musicInfo) {
+        return;
+      }
 
-            /* Hiển thị chủ đề */
 
-            selectedCategory.textContent =
-              text;
+      musicInfo.textContent =
+        text;
 
-            /* Giá trị gửi API */
+    }
 
-            categoryInput.value =
-              value;
 
-            /* Xóa active cũ */
+    // ====================================================
+    // ESCAPE HTML
+    // ====================================================
 
-            dropdownItems.forEach(
+    function escapeHtml(
+      value
+    ) {
 
-              (
-                oldItem
-              ) => {
+      return String(value)
+        .replace(
+          /&/g,
+          "&amp;"
+        )
+        .replace(
+          /</g,
+          "&lt;"
+        )
+        .replace(
+          />/g,
+          "&gt;"
+        )
+        .replace(
+          /"/g,
+          "&quot;"
+        )
+        .replace(
+          /'/g,
+          "&#039;"
+        );
 
-                oldItem
-                  .classList
-                  .remove(
-                    "active"
-                  );
+    }
 
-              }
 
-            );
+    // ====================================================
+    // CLOSE DROPDOWN
+    // ====================================================
 
-            /* Active mới */
+    function closeDropdown() {
 
-            item
-              .classList
-              .add(
-                "active"
-              );
+      if (
+        customDropdown
+      ) {
 
-            /* Đóng dropdown */
-
-            customDropdown
-              .classList
-              .remove(
-                "open"
-              );
-
-          }
-
+        customDropdown.classList.remove(
+          "open"
         );
 
       }
 
-    );
+    }
 
-    /* CLICK NGOÀI ĐỂ ĐÓNG */
+
+    // ====================================================
+    // DROPDOWN BUTTON
+    // ====================================================
+
+    if (
+      dropdownButton
+    ) {
+
+      dropdownButton.addEventListener(
+        "click",
+        function () {
+
+          if (
+            customDropdown
+          ) {
+
+            customDropdown.classList.toggle(
+              "open"
+            );
+
+          }
+
+        }
+      );
+
+    }
+
+
+    // ====================================================
+    // CLICK OUTSIDE
+    // ====================================================
 
     document.addEventListener(
-
       "click",
-
-      (
-        event
-      ) => {
+      function (event) {
 
         if (
           !customDropdown
-            .contains(
-              event.target
-            )
+        ) {
+          return;
+        }
+
+
+        if (
+          !customDropdown.contains(
+            event.target
+          )
         ) {
 
-          customDropdown
-            .classList
-            .remove(
-              "open"
-            );
+          closeDropdown();
 
         }
 
       }
-
     );
 
-    /* =========================
-       TẢI VIDEO
-    ========================= */
 
-    button.addEventListener(
+    // ====================================================
+    // SELECT CATEGORY
+    // ====================================================
 
-      "click",
+    function selectCategory(
+      category
+    ) {
 
-      async () => {
+      if (
+        !category
+      ) {
+        return;
+      }
 
-        const url =
-          urlInput
-            .value
-            .trim();
 
-        const category =
-          categoryInput
-            .value;
+      selectedCategoryData =
+        category;
 
-        /* KIỂM TRA LINK */
+
+      // -----------------------------------------------
+      // GIÁ TRỊ API
+      // -----------------------------------------------
+
+      if (
+        categoryInput
+      ) {
+
+        categoryInput.value =
+          category.value || "";
+
+      }
+
+
+      // -----------------------------------------------
+      // TÊN HIỂN THỊ
+      // -----------------------------------------------
+
+      if (
+        selectedCategory
+      ) {
+
+        selectedCategory.textContent =
+          category.name ||
+          category.value;
+
+      }
+
+
+      // -----------------------------------------------
+      // ACTIVE
+      // -----------------------------------------------
+
+      if (
+        dropdownMenu
+      ) {
+
+        const items =
+          dropdownMenu.querySelectorAll(
+            ".dropdown-item"
+          );
+
+
+        items.forEach(
+          function (item) {
+
+            item.classList.toggle(
+              "active",
+              item.dataset.value ===
+                category.value
+            );
+
+          }
+        );
+
+      }
+
+
+      // -----------------------------------------------
+      // INFO
+      // -----------------------------------------------
+
+      const count =
+        Number(
+          category.musicCount || 0
+        );
+
+
+      showMusicInfo(
+
+        count > 0
+
+          ? `${category.name || category.value} • ${count} bài nhạc`
+
+          : `${category.name || category.value} • Chưa có nhạc`
+
+      );
+
+
+      closeDropdown();
+
+    }
+
+
+    // ====================================================
+    // LOAD CATEGORIES
+    // ====================================================
+
+    async function loadCategories() {
+
+      try {
+
+        showMessage(
+          "⏳ Đang tải danh sách chủ đề...",
+          "info"
+        );
+
+
+        const response =
+          await fetch(
+            "/api/categories",
+            {
+              method:
+                "GET",
+
+              cache:
+                "no-store"
+            }
+          );
+
 
         if (
-          !url
+          !response.ok
         ) {
 
-          message.textContent =
-            "⚠️ Vui lòng dán link TikTok";
+          throw new Error(
+            `HTTP ${response.status}`
+          );
 
-          urlInput.focus();
+        }
+
+
+        const data =
+          await response.json();
+
+
+        if (
+          !data.success
+        ) {
+
+          throw new Error(
+            data.message ||
+            "Không thể lấy danh sách chủ đề"
+          );
+
+        }
+
+
+        categories =
+          Array.isArray(
+            data.categories
+          )
+            ? data.categories
+            : [];
+
+
+        // ---------------------------------------------
+        // KHÔNG CÓ CATEGORY
+        // ---------------------------------------------
+
+        if (
+          categories.length === 0
+        ) {
+
+          if (
+            dropdownMenu
+          ) {
+
+            dropdownMenu.innerHTML = `
+              <div class="dropdown-empty">
+                Không có chủ đề nhạc
+              </div>
+            `;
+
+          }
+
+
+          if (
+            selectedCategory
+          ) {
+
+            selectedCategory.textContent =
+              "⚠️ Chưa có chủ đề";
+
+          }
+
+
+          if (
+            categoryInput
+          ) {
+
+            categoryInput.value =
+              "";
+
+          }
+
+
+          showMessage(
+            "Chưa có thư mục nhạc.",
+            "error"
+          );
+
 
           return;
 
         }
 
-        /* KHÓA GIAO DIỆN */
 
-        button.disabled =
-          true;
+        // ---------------------------------------------
+        // XÓA MENU
+        // ---------------------------------------------
 
-        dropdownButton.disabled =
-          true;
+        if (
+          dropdownMenu
+        ) {
 
-        urlInput.disabled =
-          true;
+          dropdownMenu.innerHTML =
+            "";
 
-        customDropdown
-          .classList
-          .remove(
-            "open"
-          );
+        }
 
-        button.textContent =
-          "⏳ Đang xử lý...";
 
-        message.textContent =
-          "⏳ Đang tải video và chèn nhạc...";
+        // ---------------------------------------------
+        // TẠO MENU
+        // ---------------------------------------------
+
+        categories.forEach(
+          function (
+            category
+          ) {
+
+            const button =
+              document.createElement(
+                "button"
+              );
+
+
+            button.type =
+              "button";
+
+
+            button.className =
+              "dropdown-item";
+
+
+            button.dataset.value =
+              category.value;
+
+
+            const count =
+              Number(
+                category.musicCount || 0
+              );
+
+
+            button.innerHTML = `
+
+              <span>
+                ${escapeHtml(
+                  category.name ||
+                  category.value
+                )}
+              </span>
+
+              <small>
+                ${count} bài
+              </small>
+
+            `;
+
+
+            button.addEventListener(
+              "click",
+              function () {
+
+                selectCategory(
+                  category
+                );
+
+              }
+            );
+
+
+            dropdownMenu.appendChild(
+              button
+            );
+
+          }
+        );
+
+
+        // ---------------------------------------------
+        // CHỌN ĐẦU TIÊN
+        // ---------------------------------------------
+
+        selectCategory(
+          categories[0]
+        );
+
+
+        showMessage(
+          `✅ Đã tải ${categories.length} chủ đề.`,
+          "success"
+        );
+
+
+      } catch (
+        error
+      ) {
+
+        console.error(
+          "Category error:",
+          error
+        );
+
+
+        if (
+          selectedCategory
+        ) {
+
+          selectedCategory.textContent =
+            "❌ Không tải được chủ đề";
+
+        }
+
+
+        if (
+          dropdownMenu
+        ) {
+
+          dropdownMenu.innerHTML = `
+            <div class="dropdown-empty">
+              ❌ Không thể kết nối server
+            </div>
+          `;
+
+        }
+
+
+        showMessage(
+          `❌ ${error.message}`,
+          "error"
+        );
+
+      }
+
+    }
+
+
+    // ====================================================
+    // RESET RESULT
+    // ====================================================
+
+    function resetResult() {
+
+      if (
+        result
+      ) {
 
         result.style.display =
           "none";
 
-        musicInfo.style.display =
-          "none";
+      }
 
-        /* GỌI API */
+
+      if (
+        video
+      ) {
+
+        video.pause();
+
+        video.removeAttribute(
+          "src"
+        );
+
+        video.load();
+
+      }
+
+
+      if (
+        downloadLink
+      ) {
+
+        downloadLink.removeAttribute(
+          "href"
+        );
+
+      }
+
+    }
+
+
+    // ====================================================
+    // DOWNLOAD
+    // ====================================================
+
+    async function downloadVideo() {
+
+      if (
+        isDownloading
+      ) {
+
+        return;
+
+      }
+
+
+      const url =
+        urlInput
+          ? urlInput.value.trim()
+          : "";
+
+
+      const category =
+        categoryInput
+          ? categoryInput.value
+          : "";
+
+
+      // -----------------------------------------------
+      // URL
+      // -----------------------------------------------
+
+      if (
+        !url
+      ) {
+
+        showMessage(
+          "⚠️ Vui lòng nhập link TikTok.",
+          "error"
+        );
+
+
+        if (
+          urlInput
+        ) {
+
+          urlInput.focus();
+
+        }
+
+
+        return;
+
+      }
+
+
+      // -----------------------------------------------
+      // TIKTOK
+      // -----------------------------------------------
+
+      if (
+        !url
+          .toLowerCase()
+          .includes(
+            "tiktok.com"
+          )
+      ) {
+
+        showMessage(
+          "⚠️ Link không phải TikTok.",
+          "error"
+        );
+
+
+        return;
+
+      }
+
+
+      // -----------------------------------------------
+      // CATEGORY
+      // -----------------------------------------------
+
+      if (
+        !category
+      ) {
+
+        showMessage(
+          "⚠️ Vui lòng chọn chủ đề nhạc.",
+          "error"
+        );
+
+
+        return;
+
+      }
+
+
+      // -----------------------------------------------
+      // START
+      // -----------------------------------------------
+
+      isDownloading =
+        true;
+
+
+      if (
+        downloadButton
+      ) {
+
+        downloadButton.disabled =
+          true;
+
+        downloadButton.textContent =
+          "⏳ Đang xử lý...";
+
+      }
+
+
+      resetResult();
+
+
+      showMessage(
+        "⏳ Đang tải video TikTok...",
+        "info"
+      );
+
+
+      showMusicInfo(
+        "🎵 Đang xử lý nhạc..."
+      );
+
+
+      try {
+
+        const response =
+          await fetch(
+            "/api/download",
+            {
+
+              method:
+                "POST",
+
+              headers: {
+
+                "Content-Type":
+                  "application/json"
+
+              },
+
+              body:
+                JSON.stringify({
+
+                  url:
+                    url,
+
+                  category:
+                    category
+
+                })
+
+            }
+          );
+
+
+        let data;
+
 
         try {
 
-          const response =
-            await fetch(
-
-              "/api/download",
-
-              {
-
-                method:
-                  "POST",
-
-                headers: {
-
-                  "Content-Type":
-                    "application/json",
-
-                },
-
-                body:
-                  JSON.stringify({
-
-                    url:
-                      url,
-
-                    category:
-                      category,
-
-                  }),
-
-              }
-
-            );
-
-          const data =
+          data =
             await response.json();
-
-          /* KIỂM TRA LỖI */
-
-          if (
-            !data.success
-          ) {
-
-            throw new Error(
-
-              data.message ||
-              "Tải video thất bại"
-
-            );
-
-          }
-
-          /* HIỂN THỊ VIDEO */
-
-          video.src =
-            data.videoUrl;
-
-          video.load();
-
-          downloadLink.href =
-            data.videoUrl;
-
-          downloadLink.download =
-            data.fileName;
-
-          downloadLink.textContent =
-            "⬇ Lưu video về Mac";
-
-          result.style.display =
-            "block";
-
-          /* HIỂN THỊ NHẠC */
-
-          if (
-            data.music
-          ) {
-
-            musicInfo.textContent =
-
-              "🎵 Đã dùng nhạc số " +
-
-              data.musicNumber +
-
-              ": " +
-
-              data.music;
-
-            musicInfo.style.display =
-              "block";
-
-          }
-
-          message.textContent =
-            "✅ Tải video và chèn nhạc thành công";
 
         } catch (
           error
         ) {
 
-          message.textContent =
-            "❌ " +
-            error.message;
+          throw new Error(
+            "Server trả về dữ liệu không hợp lệ."
+          );
 
-        } finally {
+        }
 
-          /* MỞ LẠI GIAO DIỆN */
 
-          button.disabled =
+        if (
+          !response.ok ||
+          !data.success
+        ) {
+
+          throw new Error(
+            data.message ||
+            data.error ||
+            "Tải video thất bại."
+          );
+
+        }
+
+
+        // ---------------------------------------------
+        // SUCCESS
+        // ---------------------------------------------
+
+        showMessage(
+          "✅ Tải video và chèn nhạc thành công!",
+          "success"
+        );
+
+
+        // ---------------------------------------------
+        // MUSIC INFO
+        // ---------------------------------------------
+
+        showMusicInfo(
+
+          `🎵 ${data.music || "Không rõ"} • ` +
+          `Bài ${data.musicNumber || 1}/` +
+          `${data.musicTotal || 1}`
+
+        );
+
+
+        // ---------------------------------------------
+        // VIDEO
+        // ---------------------------------------------
+
+        if (
+          data.videoUrl &&
+          video &&
+          result
+        ) {
+
+          video.src =
+            data.videoUrl;
+
+
+          result.style.display =
+            "block";
+
+
+          video.load();
+
+        }
+
+
+        // ---------------------------------------------
+        // DOWNLOAD LINK
+        // ---------------------------------------------
+
+        if (
+          data.videoUrl &&
+          downloadLink
+        ) {
+
+          downloadLink.href =
+            data.videoUrl;
+
+
+          downloadLink.download =
+            data.fileName ||
+            "tiktok-video.mp4";
+
+        }
+
+
+      } catch (
+        error
+      ) {
+
+        console.error(
+          "Download error:",
+          error
+        );
+
+
+        showMessage(
+          `❌ ${error.message}`,
+          "error"
+        );
+
+
+        showMusicInfo(
+          ""
+        );
+
+      } finally {
+
+        isDownloading =
+          false;
+
+
+        if (
+          downloadButton
+        ) {
+
+          downloadButton.disabled =
             false;
 
-          dropdownButton.disabled =
-            false;
-
-          urlInput.disabled =
-            false;
-
-          button.textContent =
+          downloadButton.textContent =
             "⬇ Tải và chèn nhạc";
 
         }
 
       }
 
-    );
+    }
 
-    /* =========================
-       ENTER ĐỂ TẢI
-    ========================= */
 
-    urlInput.addEventListener(
+    // ====================================================
+    // DOWNLOAD BUTTON
+    // ====================================================
 
-      "keydown",
+    if (
+      downloadButton
+    ) {
 
-      (
-        event
-      ) => {
+      downloadButton.addEventListener(
+        "click",
+        downloadVideo
+      );
 
-        if (
-          event.key ===
-          "Enter"
-        ) {
+    }
 
-          button.click();
+
+    // ====================================================
+    // ENTER
+    // ====================================================
+
+    if (
+      urlInput
+    ) {
+
+      urlInput.addEventListener(
+        "keydown",
+        function (event) {
+
+          if (
+            event.key ===
+            "Enter"
+          ) {
+
+            event.preventDefault();
+
+            downloadVideo();
+
+          }
 
         }
+      );
 
-      }
+    }
 
-    );
+
+    // ====================================================
+    // START
+    // ====================================================
+
+    loadCategories();
 
   </script>
 
 </body>
 
 </html>
+
